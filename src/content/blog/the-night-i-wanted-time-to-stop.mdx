@@ -1,23 +1,26 @@
 ---
 title: 'The Night I Wanted Time to Stop'
-description: 'A little memory of us, beneath the endless night sky. October 18, 2026 — a night I wish I could live in forever.'
-pubDate: 2026-11-20
-heroImage: '../../assets/mid.jpg'
+description: 'October 18, 2026 — an NPTEL exam, a crowded bus to Thiruvanmiyur, a SIM card, and a pink flower you picked up on the way home.'
+pubDate: 2026-10-18T21:01:00+05:30
+heroImage: '../../assets/memories/oct18-flower-memory.jpg'
 ---
 
+import { Image } from 'astro:assets';
 import MemoryPage from '../../components/MemoryPage.astro';
+import oct18Flower from '../../assets/memories/oct18-flower-memory.jpg';
+import oct18FlowerCloseup from '../../assets/memories/oct18-flower-closeup.jpg';
 
 <MemoryPage>
 
 <div class="hero">
 
-<p class="eyebrow">A page from our little universe ✧</p>
+<p class="eyebrow">October 18, 2026 · A page from our little universe ✧</p>
 
 # The Night I Wanted Time to Stop
 
-<p>October 18, 2026 · Written with love, by Hirthik</p>
+<p>From a crowded bus to Thiruvanmiyur to a pink flower tucked behind your ear.</p>
 
-<div class="floating-hearts">♡ ✧ ♡</div>
+<div class="floating-hearts">♡ ✧ 🌸</div>
 
 </div>
 
@@ -25,9 +28,24 @@ import MemoryPage from '../../components/MemoryPage.astro';
 
 There are some days that pass by like any other day.
 
-And then there are days that quietly become a part of you. Days that you don't want to forget, not because something extraordinary happened, but because, for a little while, everything felt exactly where it was supposed to be.
+And then there are days like **October 18** — the kind that start with an NPTEL exam, a crowded bus ride to Thiruvanmiyur, and a quiet rush just to see your face before catching the night train back.
 
-**October 18 was one of those days.**
+**You waited for me, and even brought a safety pin for the SIM card.** Every time we meet, we somehow end up trading tiny pieces of our everyday lives so we stay connected even from afar.
+
+<div class="photo-pair">
+  <figure class="memory-figure">
+    <Image src={oct18Flower} alt="Malar smiling at night with a pink flower tucked behind her ear" />
+    <figcaption>"Vara valila intha po kela irunthicha..."</figcaption>
+  </figure>
+  <figure class="memory-figure">
+    <Image src={oct18FlowerCloseup} alt="Close-up of Malar smiling with the pink flower from October 18" />
+    <figcaption>"...so ya eduthu intha day ku memory ha vachikiten."</figcaption>
+  </figure>
+</div>
+
+Later that night, when you texted that you wished we'd gotten one more terrace hug — *"I so badly wanted a hug"* — and sent these photos of the pink flower you picked off the ground on your way home to remember the day by, my heart completely melted.
+
+You didn't just keep a flower from October 18, ma. You turned an ordinary evening hurry into one of my favourite memories.
 
 I don't think I'll ever be able to explain what it feels like to have someone you've loved for so long right there beside you, sharing a moment that once existed only in your imagination.
 

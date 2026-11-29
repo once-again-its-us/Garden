@@ -191,6 +191,148 @@
     margin: 1.5rem auto;
   }
 
+  .memory :global(.memory-figure) {
+    margin: 2rem auto;
+    text-align: center;
+  }
+
+  .memory :global(.memory-figure img),
+  .memory :global(.memory-figure video) {
+    max-height: 520px;
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+    box-shadow: 0 10px 28px rgba(118, 83, 100, 0.12);
+    border: 1px solid #f0dbe4;
+  }
+
+  .memory :global(.memory-figure figcaption) {
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
+    font-style: italic;
+    color: #9e788a;
+  }
+
+  .memory :global(.photo-pair) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .memory :global(.photo-pair .memory-figure) {
+    margin: 0;
+  }
+
+  .memory :global(.photo-pair img) {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    margin: 0;
+  }
+
+  @media (max-width: 600px) {
+    .memory :global(.photo-pair) {
+      grid-template-columns: 1fr;
+    }
+
+    .memory :global(.photo-pair img) {
+      height: auto;
+      max-height: 440px;
+    }
+  }
+
+  /* Interactive journal cards */
+
+  .memory :global(.surprise-card),
+  .memory :global(.counter-card) {
+    width: 100%;
+    padding: clamp(1.2rem, 4vw, 1.8rem);
+    margin: 2rem 0;
+    border: 1px solid #efd0dc;
+    border-radius: 18px;
+    background: var(--card-pink);
+    text-align: center;
+  }
+
+  .memory :global(.surprise-card p.surprise-label),
+  .memory :global(.counter-card p.counter-title) {
+    margin: 0 0 1rem;
+    color: #a65e7d;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+  }
+
+  .memory :global(.reveal-button),
+  .memory :global(.choice-button) {
+    display: inline-block;
+    padding: 0.7rem 1.35rem;
+    border: 1px solid #e6bfd0;
+    border-radius: 30px;
+    background: #fffafb;
+    color: #a65e7d;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, border-color 0.2s;
+  }
+
+  .memory :global(.reveal-button:hover),
+  .memory :global(.choice-button:hover) {
+    background: var(--soft-pink);
+    border-color: var(--pink);
+    transform: translateY(-2px);
+  }
+
+  .memory :global(.reveal-button:focus-visible),
+  .memory :global(.choice-button:focus-visible) {
+    outline: 3px solid #a65e7d;
+    outline-offset: 4px;
+  }
+
+  .memory :global(.hidden-note) {
+    margin: 1.25rem auto 0;
+    padding: 1.15rem 1.25rem;
+    max-width: 580px;
+    border-radius: 14px;
+    background: #fffafb;
+    border: 1px solid #efd0dc;
+    color: var(--ink);
+  }
+
+  .memory :global(.hidden-note[hidden]) {
+    display: none;
+  }
+
+  .memory :global(.hidden-note p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .memory :global(.counter-card p.counter-number) {
+    margin: 0.25rem 0 1rem;
+    font-size: clamp(2.2rem, 5vw, 3rem);
+    color: #a65e7d;
+    line-height: 1.1;
+  }
+
+  .memory :global(.counter-card p.counter-caption) {
+    margin: 1rem 0 0;
+    color: #9e788a;
+    font-size: 0.9rem;
+  }
+
+  .memory :global(.choice-row) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.7rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .memory :global(.surprise-card p.choice-result) {
+    margin: 0.5rem 0 0;
+    color: #a65e7d;
+    font-style: italic;
+  }
+
   /* Mobile */
 
   @media (max-width: 600px) {
@@ -259,7 +401,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .memory :global(.heart-button) {
+    .memory :global(.heart-button),
+    .memory :global(.reveal-button),
+    .memory :global(.choice-button) {
       transition: none;
     }
   }
@@ -274,18 +418,79 @@
     'I love you more than these little words can ever hold. 🫶'
   ];
 
+  const choiceMessages: Record<string, string> = {
+    coffee: 'Coffee naan poduren. Unakku sugar evlo nu already theriyum nu nenaikuren. ☕❤️',
+    movie: 'Movie nee choose pannu. Snacks naan arrange panren. Aana paadhi neram unna than paapen. 🎬',
+    walk: 'Night walk, konjam breeze, neraya pesura topics. Idhu than en favourite. 🌙'
+  };
+
   document.querySelectorAll('.memory').forEach((memory) => {
     const button = memory.querySelector('.heart-button');
     const message = memory.querySelector('.heart-message');
 
-    if (!button || !message) return;
+    if (button && message) {
+      let index = 0;
 
-    let index = 0;
+      button.addEventListener('click', () => {
+        message.textContent = messages[index % messages.length];
+        button.textContent = 'Saved with love ♥';
+        index++;
+      });
+    }
 
-    button.addEventListener('click', () => {
-      message.textContent = messages[index % messages.length];
-      button.textContent = 'Saved with love ♥';
-      index++;
+    memory.querySelectorAll('[data-reveal]').forEach((revealBtn) => {
+      if (!(revealBtn instanceof HTMLButtonElement)) return;
+      const initialLabel = revealBtn.textContent?.trim() || 'Open pannalama?';
+
+      revealBtn.addEventListener('click', () => {
+        const targetId = revealBtn.dataset.reveal;
+        if (!targetId) return;
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        target.hidden = !target.hidden;
+        revealBtn.textContent = target.hidden ? initialLabel : 'Close pannidu';
+      });
+    });
+
+    memory.querySelectorAll('[data-count]').forEach((countBtn) => {
+      if (!(countBtn instanceof HTMLButtonElement)) return;
+      const output = countBtn.parentElement?.querySelector('[data-counter]');
+      if (!output) return;
+      let count = Number.parseInt(output.textContent?.replace(/,/g, '') || '0', 10) || 0;
+      const initialLabel = countBtn.textContent?.trim() || 'One more hug add pannu 🫂';
+      const isHugCounter = initialLabel.toLowerCase().includes('hug');
+
+      countBtn.addEventListener('click', () => {
+        count += 1;
+        output.textContent = count.toLocaleString('en-IN');
+        if (isHugCounter) {
+          countBtn.textContent =
+            count % 5 === 0 ? 'Innum five hugs! 🫂' : initialLabel;
+        } else {
+          countBtn.textContent =
+            count % 5 === 0 ? 'And a lifetime more! ♾️' : initialLabel;
+        }
+      });
+    });
+
+    memory.querySelectorAll('[data-choice]').forEach((choiceBtn) => {
+      if (!(choiceBtn instanceof HTMLButtonElement)) return;
+
+      choiceBtn.addEventListener('click', () => {
+        const card = choiceBtn.closest('.surprise-card');
+        const targetId = choiceBtn.dataset.choice;
+        const result =
+          card?.querySelector('.choice-result') ||
+          (targetId ? document.getElementById(targetId) : null) ||
+          card?.querySelector('.hidden-note');
+        const customMessage = choiceBtn.dataset.message;
+        const text =
+          customMessage ||
+          (targetId && targetId in choiceMessages ? choiceMessages[targetId] : '');
+        if (!result || !text) return;
+        result.textContent = text;
+        if (result instanceof HTMLElement) result.hidden = false;
+      });
     });
   });
 </script>

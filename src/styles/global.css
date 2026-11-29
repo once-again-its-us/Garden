@@ -204,7 +204,7 @@ li::marker {
 
 /* Quotes */
 
-blockquote {
+blockquote:not(.instagram-media) {
   margin: 2em 0;
   padding: 0.5em 0 0.5em 1.4em;
   border-left: 2px solid var(--accent-light);
@@ -215,7 +215,7 @@ blockquote {
   line-height: 1.8;
 }
 
-blockquote p:last-child {
+blockquote:not(.instagram-media) p:last-child {
   margin-bottom: 0;
 }
 
@@ -323,7 +323,7 @@ hr {
     padding: 2em 0.5em;
   }
 
-  blockquote {
+  blockquote:not(.instagram-media) {
     font-size: 1.1em;
   }
 

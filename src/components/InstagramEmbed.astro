@@ -1,0 +1,157 @@
+---
+interface Props {
+  url: string;
+  creator?: string;
+  caption?: string;
+  label?: string;
+}
+
+const { url, creator, caption, label } = Astro.props;
+const cleanUrl = `${url.split('?')[0].replace(/\/+$/, '')}/`;
+const isReel = cleanUrl.includes('/reel/');
+const handle = creator ? `@${creator.replace(/^@/, '')}` : '';
+---
+
+<figure class:list={['ig-embed-figure', isReel ? 'is-reel' : 'is-post']}>
+  {label && <figcaption class="ig-embed-label">{label}</figcaption>}
+  <div class="ig-embed-frame">
+    <blockquote
+      class="instagram-media"
+      data-instgrm-captioned
+      data-instgrm-permalink={cleanUrl}
+      data-instgrm-version="14"
+      style="background:#fff; border:0; border-radius:16px; box-shadow:0 8px 26px rgba(118,83,100,0.1); margin:0 auto !important; max-width:100% !important; min-width:100% !important; padding:0; width:100% !important;"
+    >
+      <div class="ig-fallback-card">
+        <p class="ig-fallback-eyebrow">
+          Instagram {isReel ? 'Reel' : 'Post'}{handle ? ` · ${handle}` : ''}
+        </p>
+        {caption && <p class="ig-fallback-caption">“{caption}”</p>}
+        <a
+          class="ig-fallback-link"
+          href={cleanUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open {isReel ? 'Reel' : 'Post'} on Instagram ↗
+        </a>
+      </div>
+    </blockquote>
+  </div>
+</figure>
+
+<style>
+  .ig-embed-figure {
+    width: 100%;
+    max-width: 100%;
+    margin: 2rem auto;
+    padding: clamp(0.85rem, 2.5vw, 1.35rem);
+    border-radius: 22px;
+    background: linear-gradient(145deg, #fff4f7, #fff9fc);
+    border: 1px solid #f2dbe4;
+    text-align: center;
+  }
+
+  .ig-embed-label {
+    margin: 0 0 0.9rem;
+    font-size: 0.95rem;
+    color: #9e6b80;
+    font-style: italic;
+  }
+
+  .ig-embed-frame {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .ig-embed-frame :global(.instagram-media),
+  .ig-embed-frame :global(iframe.instagram-media-rendered),
+  .ig-embed-frame :global(iframe) {
+    display: block !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+  }
+
+  .is-reel .ig-embed-frame :global(iframe) {
+    min-height: 760px !important;
+  }
+
+  .is-post .ig-embed-frame :global(iframe) {
+    min-height: 640px !important;
+  }
+
+  @media (max-width: 600px) {
+    .is-reel .ig-embed-frame :global(iframe) {
+      min-height: 620px !important;
+    }
+
+    .is-post .ig-embed-frame :global(iframe) {
+      min-height: 520px !important;
+    }
+  }
+
+  .ig-fallback-card {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    font-family: Georgia, serif;
+    color: #765364;
+  }
+
+  .ig-fallback-eyebrow {
+    margin: 0 0 0.65rem;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #bd8299;
+  }
+
+  .ig-fallback-caption {
+    margin: 0 auto 1.25rem;
+    max-width: 48ch;
+    font-size: 1rem;
+    line-height: 1.7;
+    font-style: italic;
+    color: #6b4c5b;
+  }
+
+  .ig-fallback-link {
+    display: inline-block;
+    padding: 0.7rem 1.4rem;
+    border-radius: 999px;
+    background: #f5dde7;
+    color: #6b4154;
+    font-size: 0.94rem;
+    text-decoration: none;
+    font-weight: 600;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .ig-fallback-link:hover {
+    background: #ecc7d7;
+    transform: translateY(-1px);
+  }
+</style>
+
+<script>
+  if (typeof window !== 'undefined') {
+    const win = window as Window & {
+      instgrm?: { Embeds?: { process?: () => void } };
+    };
+    if (win.instgrm?.Embeds?.process) {
+      win.instgrm.Embeds.process();
+    } else if (!document.querySelector('script[data-ig-embed-script]')) {
+      const script = document.createElement('script');
+      script.async = true;
+      script.defer = true;
+      script.src = 'https://www.instagram.com/embed.js';
+      script.setAttribute('data-ig-embed-script', 'true');
+      document.body.appendChild(script);
+    }
+  }
+</script>

@@ -1,10 +1,14 @@
 ---
 title: 'The Song You Sang, and the Boy Who Fell a Little More in Love'
-description: 'A little voice note, a beautiful song, and a girl who made an ordinary difficult day feel a little softer.'
-pubDate: 2026-11-23
+description: 'Nee Paartha Vizhigal, Entha Pakkam, Adiye Azhage, and a girl whose voice turns every car ride and quiet night into home.'
+pubDate: 2026-11-03T22:00:00+05:30
+heroImage: '../../assets/memories/arch-mirror-floral.jpg'
 ---
 
+import { Image } from 'astro:assets';
 import MemoryPage from '../../components/MemoryPage.astro';
+import archMirrorFloral from '../../assets/memories/arch-mirror-floral.jpg';
+import mirrorFloralTwirl from '../../assets/memories/mirror-floral-twirl.mp4';
 
 <MemoryPage>
 
@@ -72,10 +76,21 @@ I remember you.
 
 There are songs I listen to because I like their melodies.
 
-And then there are songs I listen to because somebody I love once sang them for me.
+And then there are songs I listen to because somebody I love once sang them for me — or because *Enna Solla Pogirai* came on in the car on the way to Barbeque Nation and all I could think about was your birthday, September 20, or *Adiye Azhage* reminded me of your voice notes.
 
 You turned a song into a memory, ma.
 
+</div>
+
+<div class="photo-pair">
+  <figure class="memory-figure">
+    <Image src={archMirrorFloral} alt="Malar smiling in front of her warm arch mirror with flowers" />
+    <figcaption>Our warm glowing mirror evenings.</figcaption>
+  </figure>
+  <figure class="memory-figure">
+    <video src={mirrorFloralTwirl} controls playsInline preload="metadata" />
+    <figcaption>And a little clip that always makes me smile like an idiot.</figcaption>
+  </figure>
 </div>
 
 ## And then came Entha Pakkam...

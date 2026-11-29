@@ -1,9 +1,20 @@
-
 ---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import LoveCounter from '../components/LoveCounter.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const latestPost = posts[0];
+const firstPost = posts[posts.length - 1];
+const highlightPosts = posts.slice(1, 5);
 ---
 
 <!doctype html>
@@ -20,7 +31,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			<!-- Hero Section -->
 			<section class="hero">
 				<div class="hero-content">
-					<span class="eyebrow">A LITTLE UNIVERSE OF ITS OWN</span>
+					<span class="eyebrow">HIRTHIK BALAJI C × E. J. MALAR · SINCE AUG 31, 2026</span>
 
 					<h1>
 						For Malar,
@@ -35,25 +46,38 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 					</div>
 
 					<p class="intro">
-						Some things are too beautiful to leave unwritten.
-						Some thoughts deserve a place of their own.
-						And some people make an entire universe feel a little
-						more meaningful.
+						From 11th standard hallways at Adhyapana to finding each other again after four years —
+						this is where our late-night texts, shared reels, tiny photos, and unspoken feelings
+						have a permanent home.
 					</p>
 
 					<p class="welcome">
-						Welcome to your little corner of the universe.
+						Welcome back to our little corner of the universe, ma.
 					</p>
 
-					<a href="/blog" class="explore-button">
-						Explore the journal <span>↗</span>
-					</a>
+					<div class="hero-actions">
+						<a href="/blog" class="explore-button">
+							Read all {posts.length} entries <span>↗</span>
+						</a>
+						<a href="/about" class="secondary-button">
+							Our story <span>→</span>
+						</a>
+					</div>
 				</div>
 
 				<div class="hero-bottom">
-					<span>MADE OF THOUGHTS & FEELINGS</span>
-					<span>EST. 2026</span>
+					<span>53,516+ MESSAGES · {posts.length} PAGES OF US</span>
+					<span>AUG 31, 2026 → FOREVER</span>
 				</div>
+			</section>
+
+			<!-- Live Counter -->
+			<section class="counter-section">
+				<LoveCounter
+					variant="full"
+					eyebrow="TIME SINCE AUGUST 31, 2026 · LIVE TOGETHER"
+					caption="Every day, hour, minute, and second since our story started turning real — ticking live right here."
+				/>
 			</section>
 
 			<!-- Introduction -->
@@ -62,54 +86,110 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 				<div class="introduction-content">
 					<h2>
-						A place where
+						Four years later,
 						<br />
-						<span>words find a home.</span>
+						<span>you became home.</span>
 					</h2>
 
 					<div class="note">
 						<p>
-							Not everything needs to be said aloud.
-							Some feelings live quietly between the lines,
-							in little memories, passing thoughts, and
-							words that we sometimes struggle to express.
+							Not every feeling fits neatly inside an Instagram notification before 1 AM turns
+							into 4:20 AM. Some moments — a fallen pink flower on October 18, your 20th birthday
+							tulips, a screenshot of your dimple, or one quiet <em>“hmm”</em> while leaning on my
+							shoulder — deserve to stay open whenever you want to revisit them.
 						</p>
 
 						<p>
-							This little space is for all of that.
-							For stories, reflections, random thoughts,
-							and everything in between.
+							So I kept gathering everything here for you: the funny reels, the cinema edits,
+							the midnight honesty with zero filter, and the ordinary mornings I still pray we
+							never outgrow.
 						</p>
 
 						<p class="signature">
-							With love, always.
+							With all my love, always — Hirthik Balaji C ♡
 						</p>
 					</div>
 				</div>
 			</section>
 
-			<!-- Journal Section -->
+			<!-- Featured & Recent Journal Chapters -->
 			<section class="journal">
-				<div class="section-label">02 — THE JOURNAL</div>
+				<div class="section-label">02 — INSIDE THE JOURNAL</div>
 
 				<div class="journal-heading">
 					<div>
-						<h2>Little things, <span>beautifully told.</span></h2>
-						<p>A collection of thoughts, stories and moments.</p>
+						<h2>Little things, <span>chronologically kept.</span></h2>
+						<p>Every chapter arranged by date — from our August 31 beginning to today.</p>
 					</div>
 
-					<a href="/blog" class="view-all">View all entries ↗</a>
+					<a href="/blog" class="view-all">Browse all {posts.length} entries ↗</a>
 				</div>
 
-				<div class="journal-card">
-					<div class="card-number">A PLACE FOR EVERYTHING</div>
-					<h3>Every story begins somewhere.</h3>
-					<p>
-						Perhaps with a thought, a memory, a feeling,
-						or something that happened on an ordinary day.
-					</p>
-					<a href="/blog">Step into the journal →</a>
-				</div>
+				{latestPost && (
+					<a href={`/blog/${latestPost.id}/`} class="featured-banner">
+						<div class="featured-thumb">
+							{latestPost.data.heroImage && (
+								<Image
+									src={latestPost.data.heroImage}
+									alt={latestPost.data.title}
+									width={960}
+									height={540}
+									format="webp"
+								/>
+							)}
+						</div>
+						<div class="featured-body">
+							<span class="card-number">
+								LATEST ENTRY · <FormattedDate date={latestPost.data.pubDate} />
+							</span>
+							<h3>{latestPost.data.title}</h3>
+							<p>{latestPost.data.description}</p>
+							<span class="read-cta">Open this chapter →</span>
+						</div>
+					</a>
+				)}
+
+				{highlightPosts.length > 0 && (
+					<div class="mini-grid">
+						{highlightPosts.map((post) => (
+							<a href={`/blog/${post.id}/`} class="mini-card">
+								<div class="mini-thumb">
+									{post.data.heroImage && (
+										<Image
+											src={post.data.heroImage}
+											alt={post.data.title}
+											width={520}
+											height={320}
+											format="webp"
+										/>
+									)}
+								</div>
+								<div class="mini-body">
+									<span class="mini-date">
+										<FormattedDate date={post.data.pubDate} />
+									</span>
+									<h4>{post.data.title}</h4>
+									<p>{post.data.description}</p>
+								</div>
+							</a>
+						))}
+					</div>
+				)}
+
+				{firstPost && (
+					<div class="prologue-card">
+						<div>
+							<span class="card-number">
+								WHERE IT BEGAN · <FormattedDate date={firstPost.data.pubDate} />
+							</span>
+							<h3>{firstPost.data.title}</h3>
+							<p>{firstPost.data.description}</p>
+						</div>
+						<a href={`/blog/${firstPost.id}/`} class="secondary-button">
+							Start from Page One →
+						</a>
+					</div>
+				)}
 			</section>
 
 			<!-- Closing -->
@@ -118,9 +198,12 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				<h2>
 					And so,
 					<br />
-					<span>the universe begins.</span>
+					<span>our forever unfolds.</span>
 				</h2>
-				<p>One page, one thought, one little moment at a time.</p>
+				<p>One page, one second, one memory with Malar at a time.</p>
+				<div class="closing-links">
+					<a href="/blog" class="explore-button">Step into the journal <span>↗</span></a>
+				</div>
 			</section>
 		</main>
 
@@ -146,26 +229,26 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 	}
 
 	.hero {
-		min-height: 690px;
+		min-height: 680px;
 		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		text-align: center;
-		padding: 5em 1.5em 7em;
+		padding: 4.5em 1.5em 6.5em;
 		background:
 			radial-gradient(
-				ellipse at 50% 45%,
-				rgba(230, 205, 194, 0.25),
+				ellipse at 50% 42%,
+				rgba(230, 205, 194, 0.28),
 				transparent 65%
 			),
 			#faf8f5;
 	}
 
 	.hero-content {
-		max-width: 760px;
+		max-width: 780px;
 		margin: 0 auto;
-		animation: appear 1.2s ease both;
+		animation: appear 1.1s ease both;
 	}
 
 	.eyebrow,
@@ -177,11 +260,11 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 	}
 
 	.hero h1 {
-		font-size: clamp(3.5rem, 8vw, 6.5rem);
+		font-size: clamp(3.3rem, 8vw, 6.2rem);
 		line-height: 1.05;
 		font-weight: 400;
-		letter-spacing: -0.065em;
-		margin: 1em 0 0.35em;
+		letter-spacing: -0.06em;
+		margin: 0.7em 0 0.35em;
 	}
 
 	.hero h1 span,
@@ -198,7 +281,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		justify-content: center;
 		gap: 1em;
 		color: #bd8582;
-		margin: 2em 0;
+		margin: 1.8em 0;
 		font-size: 0.9rem;
 	}
 
@@ -209,39 +292,68 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 	}
 
 	.intro {
-		max-width: 470px;
+		max-width: 540px;
 		margin: 0 auto;
-		font-size: 1.1rem;
+		font-size: 1.08rem;
 		line-height: 1.9;
 		color: #746b65;
 	}
 
 	.welcome {
-		font-size: 0.95rem;
+		font-size: 0.96rem;
 		font-style: italic;
 		color: #a47c75;
+		margin-top: 1.8em;
+	}
+
+	.hero-actions {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 1rem;
 		margin-top: 2em;
 	}
 
 	.explore-button {
 		display: inline-flex;
 		align-items: center;
-		gap: 1.5em;
-		margin-top: 2em;
-		padding: 1em 1.6em;
+		gap: 1.1em;
+		padding: 1em 1.7em;
 		border: 1px solid #d9bcb4;
+		background: #faf8f5;
 		color: #765650;
 		text-decoration: none;
 		font-family: Arial, sans-serif;
 		font-size: 0.8rem;
-		letter-spacing: 0.04em;
-		transition: all 0.3s ease;
+		letter-spacing: 0.05em;
+		transition: all 0.25s ease;
 	}
 
 	.explore-button:hover {
 		background: #b77e7d;
 		color: white;
 		border-color: #b77e7d;
+	}
+
+	.secondary-button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75em;
+		padding: 1em 1.4em;
+		border: 1px solid #e7dcd5;
+		color: #82766e;
+		text-decoration: none;
+		font-family: Arial, sans-serif;
+		font-size: 0.78rem;
+		letter-spacing: 0.04em;
+		transition: all 0.25s ease;
+		white-space: nowrap;
+	}
+
+	.secondary-button:hover {
+		border-color: #b77e7d;
+		color: #b77e7d;
 	}
 
 	.hero-bottom {
@@ -259,26 +371,31 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		color: #a69a91;
 	}
 
+	.counter-section {
+		padding: 0 1.5em 5.5em;
+		background: #faf8f5;
+	}
+
 	.introduction {
-		padding: 7em max(8%, calc((100% - 1050px) / 2));
+		padding: 6.5em max(8%, calc((100% - 1050px) / 2));
 		background: #f3eeea;
 	}
 
 	.introduction-content {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 5em;
+		grid-template-columns: 1fr 1.15fr;
+		gap: 4.5em;
 		align-items: center;
-		margin-top: 3em;
+		margin-top: 2.5em;
 	}
 
 	.introduction h2,
 	.journal h2,
 	.closing h2 {
-		font-size: clamp(2.5rem, 5vw, 4rem);
-		line-height: 1.2;
+		font-size: clamp(2.3rem, 4.8vw, 3.8rem);
+		line-height: 1.18;
 		font-weight: 400;
-		letter-spacing: -0.055em;
+		letter-spacing: -0.05em;
 		margin: 0;
 	}
 
@@ -291,13 +408,13 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 	.signature {
 		font-style: italic;
 		color: #b77e7d;
-		margin-top: 2em;
+		margin-top: 1.8em;
 	}
 
 	.journal {
 		max-width: 1050px;
 		margin: 0 auto;
-		padding: 8em 2em;
+		padding: 6.5em 2em;
 	}
 
 	.journal-heading {
@@ -305,7 +422,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		align-items: end;
 		justify-content: space-between;
 		gap: 2em;
-		margin: 3em 0;
+		margin: 2.2em 0 2.8em;
 	}
 
 	.journal h2 {
@@ -315,7 +432,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 	.journal-heading p {
 		color: #8a8078;
 		font-size: 0.95rem;
-		margin-top: 1em;
+		margin-top: 0.8em;
 	}
 
 	.view-all {
@@ -325,41 +442,163 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		white-space: nowrap;
 	}
 
-	.journal-card {
-		padding: 4em 3em;
-		background: #f3eeea;
-		border: 1px solid #eee4dd;
+	.view-all:hover {
+		text-decoration: underline;
 	}
 
-	.card-number {
+	.featured-banner {
+		display: grid;
+		grid-template-columns: 1.15fr 1fr;
+		gap: 2.5em;
+		align-items: center;
+		padding: 2em;
+		background: #f3eeea;
+		border: 1px solid #eadfd8;
+		border-radius: 16px;
+		text-decoration: none;
+		color: inherit;
+		margin-bottom: 2em;
+		transition: transform 0.25s ease, border-color 0.25s ease;
+	}
+
+	.featured-banner:hover {
+		transform: translateY(-2px);
+		border-color: #d6b6ae;
+	}
+
+	.featured-thumb {
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		border-radius: 12px;
+		background: #eadfd8;
+	}
+
+	.featured-thumb img,
+	.mini-thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform 0.5s ease;
+	}
+
+	.featured-banner:hover img,
+	.mini-card:hover img {
+		transform: scale(1.04);
+	}
+
+	.card-number,
+	.mini-date {
 		font-family: Arial, sans-serif;
 		font-size: 0.65rem;
-		letter-spacing: 0.2em;
+		letter-spacing: 0.18em;
 		color: #a47c75;
+		text-transform: uppercase;
 	}
 
-	.journal-card h3 {
-		font-size: 2rem;
+	.featured-body h3 {
+		font-size: clamp(1.5rem, 2.5vw, 2.1rem);
 		font-weight: 400;
-		margin: 1em 0 0.5em;
+		line-height: 1.25;
+		margin: 0.6em 0;
+		color: #463c36;
 	}
 
-	.journal-card p {
-		max-width: 480px;
-		color: #81766e;
+	.featured-body p {
+		color: #7c716a;
+		font-size: 0.95rem;
 		line-height: 1.8;
+		margin: 0;
 	}
 
-	.journal-card a {
+	.read-cta {
 		display: inline-block;
-		margin-top: 1.5em;
-		color: #a47c75;
-		text-decoration: none;
+		margin-top: 1.4em;
+		color: #b77e7d;
 		font-size: 0.9rem;
 	}
 
+	.mini-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5em;
+		margin-bottom: 2em;
+	}
+
+	.mini-card {
+		display: grid;
+		grid-template-columns: 140px 1fr;
+		gap: 1.2em;
+		align-items: center;
+		padding: 1em;
+		background: #fffcfa;
+		border: 1px solid #ede4dd;
+		border-radius: 14px;
+		text-decoration: none;
+		color: inherit;
+		transition: transform 0.2s ease, border-color 0.2s ease;
+	}
+
+	.mini-card:hover {
+		transform: translateY(-2px);
+		border-color: #d6b6ae;
+	}
+
+	.mini-thumb {
+		width: 140px;
+		height: 112px;
+		border-radius: 10px;
+		overflow: hidden;
+		background: #f0e8e2;
+	}
+
+	.mini-body h4 {
+		font-size: 1.08rem;
+		font-weight: 400;
+		line-height: 1.35;
+		margin: 0.35em 0;
+		color: #463c36;
+	}
+
+	.mini-body p {
+		margin: 0;
+		font-size: 0.84rem;
+		line-height: 1.55;
+		color: #82766e;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.prologue-card {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2em;
+		padding: 2.2em 2.5em;
+		background: linear-gradient(135deg, #fff5f6, #f5ede7);
+		border: 1px solid #ecd9d5;
+		border-radius: 16px;
+	}
+
+	.prologue-card h3 {
+		font-size: 1.55rem;
+		font-weight: 400;
+		margin: 0.45em 0 0.4em;
+		color: #463c36;
+	}
+
+	.prologue-card p {
+		margin: 0;
+		max-width: 540px;
+		color: #7c716a;
+		font-size: 0.92rem;
+		line-height: 1.75;
+	}
+
 	.closing {
-		padding: 7em 1.5em;
+		padding: 6.5em 1.5em;
 		text-align: center;
 		background: #f3eeea;
 	}
@@ -367,17 +606,21 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 	.closing-heart {
 		color: #b77e7d;
 		font-size: 2rem;
-		margin-bottom: 1em;
+		margin-bottom: 0.8em;
 	}
 
 	.closing h2 {
-		font-size: clamp(2.8rem, 6vw, 4.5rem);
+		font-size: clamp(2.6rem, 6vw, 4.2rem);
 	}
 
 	.closing p {
 		color: #8a8078;
 		font-style: italic;
-		margin-top: 1.5em;
+		margin-top: 1.4em;
+	}
+
+	.closing-links {
+		margin-top: 2em;
 	}
 
 	@keyframes appear {
@@ -391,42 +634,57 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		}
 	}
 
-	@media (max-width: 700px) {
+	@media (max-width: 820px) {
+		.introduction-content,
+		.featured-banner,
+		.mini-grid {
+			grid-template-columns: 1fr;
+			gap: 1.8em;
+		}
+
+		.prologue-card {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+	}
+
+	@media (max-width: 600px) {
 		.hero {
-			min-height: 620px;
-			padding: 4em 1.3em 6em;
+			min-height: 580px;
+			padding: 3.5em 1.2em 5.5em;
 		}
 
 		.hero-bottom {
 			padding: 0 1.2em;
-			font-size: 0.5rem;
+			font-size: 0.52rem;
 		}
 
 		.introduction {
-			padding: 5em 1.5em;
-		}
-
-		.introduction-content {
-			grid-template-columns: 1fr;
-			gap: 2em;
+			padding: 4.5em 1.4em;
 		}
 
 		.journal {
-			padding: 5em 1.5em;
+			padding: 4.5em 1.2em;
 		}
 
 		.journal-heading {
 			align-items: flex-start;
 			flex-direction: column;
-			gap: 1em;
+			gap: 0.8em;
 		}
 
-		.journal-card {
-			padding: 2.5em 1.5em;
+		.mini-card {
+			grid-template-columns: 100px 1fr;
+			gap: 0.9em;
+		}
+
+		.mini-thumb {
+			width: 100px;
+			height: 92px;
 		}
 
 		.closing {
-			padding: 5em 1.5em;
+			padding: 4.5em 1.4em;
 		}
 	}
 

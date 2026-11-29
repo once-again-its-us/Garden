@@ -1,0 +1,195 @@
+---
+interface Props {
+  variant?: 'full' | 'compact';
+  eyebrow?: string;
+  caption?: string;
+}
+
+const {
+  variant = 'full',
+  eyebrow = 'EVERY SECOND WITH YOU · SINCE AUGUST 31, 2026',
+  caption = 'Counting every day, hour, minute, and second since the night everything changed.',
+} = Astro.props;
+
+const startIso = '2026-08-31T00:00:00+05:30';
+const diffMs = Math.max(0, Date.now() - new Date(startIso).getTime());
+const initDays = Math.floor(diffMs / 86_400_000);
+const initHours = Math.floor((diffMs % 86_400_000) / 3_600_000);
+const initMinutes = Math.floor((diffMs % 3_600_000) / 60_000);
+const initSeconds = Math.floor((diffMs % 60_000) / 1_000);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<div
+  class:list={['love-counter', variant === 'compact' ? 'is-compact' : 'is-full']}
+  data-love-counter
+  data-start={startIso}
+>
+  <span class="counter-eyebrow">{eyebrow}</span>
+
+  <div class="counter-grid" aria-live="polite" aria-label="Time elapsed since August 31, 2026">
+    <div class="counter-cell">
+      <strong class="counter-num" data-unit="days">{initDays}</strong>
+      <span class="counter-label">Days</span>
+    </div>
+    <span class="counter-sep" aria-hidden="true">:</span>
+    <div class="counter-cell">
+      <strong class="counter-num" data-unit="hours">{pad(initHours)}</strong>
+      <span class="counter-label">Hours</span>
+    </div>
+    <span class="counter-sep" aria-hidden="true">:</span>
+    <div class="counter-cell">
+      <strong class="counter-num" data-unit="minutes">{pad(initMinutes)}</strong>
+      <span class="counter-label">Minutes</span>
+    </div>
+    <span class="counter-sep" aria-hidden="true">:</span>
+    <div class="counter-cell">
+      <strong class="counter-num" data-unit="seconds">{pad(initSeconds)}</strong>
+      <span class="counter-label">Seconds</span>
+    </div>
+  </div>
+
+  {caption && <p class="counter-caption">{caption}</p>}
+</div>
+
+<style>
+  .love-counter {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2.2em 1.8em;
+    border: 1px solid #e6d7ce;
+    background: linear-gradient(145deg, #fffaf7, #f6eee8);
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(118, 86, 80, 0.06);
+  }
+
+  .love-counter.is-compact {
+    max-width: 640px;
+    padding: 1.5em 1.25em;
+  }
+
+  .counter-eyebrow {
+    display: block;
+    font-family: Arial, sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    color: #b17e79;
+    margin-bottom: 1.3em;
+    text-transform: uppercase;
+  }
+
+  .counter-grid {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: clamp(0.5rem, 2.2vw, 1.4rem);
+    flex-wrap: nowrap;
+  }
+
+  .counter-cell {
+    min-width: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .is-compact .counter-cell {
+    min-width: 54px;
+  }
+
+  .counter-num {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: #514741;
+  }
+
+  .is-compact .counter-num {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+  }
+
+  .counter-label {
+    margin-top: 0.45em;
+    font-family: Arial, sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9e8a81;
+  }
+
+  .counter-sep {
+    font-family: Georgia, serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    color: #cfb4ac;
+    line-height: 1;
+    transform: translateY(-0.35em);
+  }
+
+  .counter-caption {
+    margin: 1.35em auto 0;
+    max-width: 44ch;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: #82766e;
+  }
+
+  .is-compact .counter-caption {
+    margin-top: 1em;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 500px) {
+    .love-counter {
+      padding: 1.5em 0.9em;
+    }
+
+    .counter-grid {
+      gap: 0.35rem;
+    }
+
+    .counter-cell {
+      min-width: 48px;
+    }
+  }
+</style>
+
+<script>
+  const counters = document.querySelectorAll<HTMLElement>('[data-love-counter]');
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+
+  const updateAll = () => {
+    const now = Date.now();
+    counters.forEach((el) => {
+      const startIso = el.dataset.start || '2026-08-31T00:00:00+05:30';
+      const startMs = new Date(startIso).getTime();
+      const diff = Math.max(0, now - startMs);
+
+      const days = Math.floor(diff / 86_400_000);
+      const hours = Math.floor((diff % 86_400_000) / 3_600_000);
+      const minutes = Math.floor((diff % 3_600_000) / 60_000);
+      const seconds = Math.floor((diff % 60_000) / 1_000);
+
+      const dEl = el.querySelector('[data-unit="days"]');
+      const hEl = el.querySelector('[data-unit="hours"]');
+      const mEl = el.querySelector('[data-unit="minutes"]');
+      const sEl = el.querySelector('[data-unit="seconds"]');
+
+      if (dEl) dEl.textContent = String(days);
+      if (hEl) hEl.textContent = pad2(hours);
+      if (mEl) mEl.textContent = pad2(minutes);
+      if (sEl) sEl.textContent = pad2(seconds);
+    });
+  };
+
+  if (counters.length > 0) {
+    updateAll();
+    setInterval(updateAll, 1000);
+  }
+</script>

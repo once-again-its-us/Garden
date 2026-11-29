@@ -1,26 +1,36 @@
-
 ---
+import { getCollection } from 'astro:content';
+import LoveCounter from '../components/LoveCounter.astro';
 import Layout from '../layouts/BlogPost.astro';
+
+const posts = await getCollection('blog', ({ data }) => !data.draft);
 ---
 
 <Layout
-	title="A Little About This Universe"
-	description="A little note about the person, the thoughts, and the feelings behind this little corner of the internet."
-	pubDate={new Date('November 20 2026')}
+	title="About Hirthik & Malar's Little Universe"
+	description="The story behind this garden — four years from 11th standard hallways to late-night letters, shared reels, and every second since August 31, 2026."
+	pubDate={new Date('2026-11-30T00:00:00+05:30')}
 >
 	<div class="about-page">
-
 		<div class="opening">
-			<span class="eyebrow">A LITTLE INTRODUCTION</span>
+			<span class="eyebrow">FOR E. J. MALAR · WRITTEN BY HIRTHIK BALAJI C</span>
 			<h2>
 				Well, hello there.
 				<br />
-				<span>It's nice to have you here.</span>
+				<span>Welcome to our story.</span>
 			</h2>
 			<p class="opening-note">
-				Before you wander through these pages, perhaps you should know
-				a little about the universe you're stepping into.
+				Before you wander through all {posts.length} pages in this garden, here is the
+				quiet story of why every word, photograph, and midnight memory lives here.
 			</p>
+		</div>
+
+		<div class="counter-wrap">
+			<LoveCounter
+				variant="compact"
+				eyebrow="COUNTING LIVE SINCE AUGUST 31, 2026"
+				caption="Every ticking second added since that first return is one more piece of us."
+			/>
 		</div>
 
 		<div class="divider">
@@ -28,86 +38,92 @@ import Layout from '../layouts/BlogPost.astro';
 		</div>
 
 		<section>
-			<span class="section-label">01 — THE PERSON BEHIND THE PAGES</span>
-			<h3>Just someone with a lot on their mind.</h3>
+			<span class="section-label">01 — THE BOY BEHIND THESE PAGES</span>
+			<h3>From Adhyapana hallways to your late-night notifications.</h3>
 
 			<p>
-				I'm someone who finds meaning in little things. In conversations
-				that last a little longer than expected, in memories that
-				randomly find their way back, in songs that somehow say
-				what words cannot, and in moments that might seem ordinary
-				to everyone else.
+				I'm Hirthik Balaji C — someone who carried one girl's smile quietly from 11th
+				standard classrooms for four long years, never forgetting the way she could light
+				up an ordinary day without even trying.
 			</p>
 
 			<p>
-				I have always had a lot going on inside my head. Thoughts,
-				questions, observations, stories, little fragments of
-				imagination, and feelings that sometimes take a while
-				to find the right words.
+				And when you came back into my life right around August 31 and September 1 on
+				<code>blu_moon021</code>, talking to you felt so effortless and alive that simple
+				chat history wasn't enough to hold it all.
 			</p>
 
 			<p>
-				Writing became a way of giving those things somewhere
-				to exist.
+				Between building little tools like <em>luna-pcod-wellness</em> on Day One, coding
+				late at night in college hostels, catching crowded buses across Chennai just to see
+				you for ten minutes, and saving every voice note and dimple selfie — writing this
+				garden became my way of making sure our smallest moments never disappear into scrollback.
 			</p>
 		</section>
 
 		<section class="highlight">
-			<span class="section-label">02 — WHY THIS PLACE EXISTS</span>
-			<h3>Some things deserve their own little universe.</h3>
+			<span class="section-label">02 — WHY THIS GARDEN EXISTS</span>
+			<h3>Some love stories deserve their own permanent corner.</h3>
 
 			<p>
-				This website began with a simple thought: what if all
-				those words, stories, memories, and random thoughts had
-				a place of their own?
+				Chats move too fast. Instagram sends 53,516 messages rolling upward until your
+				favourite confessions sit buried weeks behind you.
 			</p>
 
 			<p>
-				A place without a particular deadline, without an
-				expectation, and without the need to make everything
-				perfect.
-			</p>
-
-			<p>
-				Just a little space where thoughts can become words,
-				words can become stories, and stories can stay.
+				This website is our safe little keepsake drawer — zero deadlines, zero algorithms,
+				no pretending to be cool. Just a soft corner built exclusively for Malar, where
+				September 4 metro walks, October 18's fallen pink flower, Patti Ma's gold bracelet,
+				shared cinema reels, and 4:20 AM vulnerability can live forever in one place.
 			</p>
 		</section>
 
 		<section>
-			<span class="section-label">03 — WHAT YOU'LL FIND HERE</span>
-			<h3>A little bit of everything.</h3>
+			<span class="section-label">03 — WHAT YOU'LL FIND INSIDE ({posts.length} PAGES)</span>
+			<h3>Every side of Hirthik &amp; Malar.</h3>
 
 			<div class="things-list">
 				<div class="thing">
 					<span class="thing-number">01</span>
 					<div>
-						<h4>Thoughts & Reflections</h4>
-						<p>Little observations, philosophical detours, and thoughts about life.</p>
+						<h4>First Hellos &amp; Real-Life Meets</h4>
+						<p>
+							Adyar Bridge sunbeams, September 4 holding hands, your 20th birthday crochet
+							tulips, and rushing 55 km to Thiruvanmiyur just for one evening smile.
+						</p>
 					</div>
 				</div>
 
 				<div class="thing">
 					<span class="thing-number">02</span>
 					<div>
-						<h4>Stories & Memories</h4>
-						<p>Moments worth remembering and stories worth telling.</p>
+						<h4>Tiny Everyday Details</h4>
+						<p>
+							MEASI drafting stools and Amrita exams, Karthigai lamps and egg kothu parotta,
+							eyeliner selfies, Patti Ma's bracelet, and calling each other <em>ma</em> &amp; <em>pa</em>.
+						</p>
 					</div>
 				</div>
 
 				<div class="thing">
 					<span class="thing-number">03</span>
 					<div>
-						<h4>Letters & Words</h4>
-						<p>Things that are sometimes easier to write than to say.</p>
+						<h4>The Reels &amp; Songs We Traded</h4>
+						<p>
+							Out of 1,384 shared posts and edits — every romantic Tamil edit, couple pose
+							carousel, architecture meme, and lyric that spoke straight for our hearts.
+						</p>
 					</div>
 				</div>
 
 				<div class="thing">
 					<span class="thing-number">04</span>
 					<div>
-						<h4>Everything In Between</h4>
-						<p>Random discoveries, curiosities, dreams, and everything else.</p>
+						<h4>Unfiltered Midnight Honesty</h4>
+						<p>
+							0.0001-second zero resistance dares, resting your head on my chest with quiet
+							<em>hmm</em>s, and letting down every wall when life feels heavy.
+						</p>
 					</div>
 				</div>
 			</div>
@@ -118,7 +134,7 @@ import Layout from '../layouts/BlogPost.astro';
 		</div>
 
 		<div class="ending">
-			<span class="eyebrow">A LITTLE SOMETHING BEFORE YOU GO</span>
+			<span class="eyebrow">ALWAYS YOUR SAFE PLACE</span>
 
 			<h2>
 				Make yourself at home,
@@ -127,20 +143,22 @@ import Layout from '../layouts/BlogPost.astro';
 			</h2>
 
 			<p>
-				There is no particular order to any of this.
-				You can start anywhere, stay as long as you like,
-				and return whenever you feel like it.
+				Every page in the journal is ordered chronologically by date from our first eve on
+				August 31, 2026 to our three-month milestone. Start from page one, jump to your
+				favourite memory, or keep reading at midnight whenever you miss me.
 			</p>
 
 			<p class="signature">
-				With love, always. ♡
+				Yours endlessly, Hirthik Balaji C ♡
 			</p>
 
-			<a href="/blog" class="journal-link">
-				Explore the journal <span>↗</span>
-			</a>
+			<div class="about-actions">
+				<a href="/blog" class="journal-link">
+					Explore all {posts.length} entries <span>↗</span>
+				</a>
+				<a href="/" class="home-link">Back to front page</a>
+			</div>
 		</div>
-
 	</div>
 </Layout>
 
@@ -148,13 +166,17 @@ import Layout from '../layouts/BlogPost.astro';
 	.about-page {
 		max-width: 760px;
 		margin: 0 auto;
-		padding: 2em 0 4em;
+		padding: 1.5em 0 4em;
 		color: #514741;
 	}
 
 	.opening {
 		text-align: center;
-		padding: 3em 0 4em;
+		padding: 2em 0 2.5em;
+	}
+
+	.counter-wrap {
+		margin: 0 auto 3.5em;
 	}
 
 	.eyebrow,
@@ -168,11 +190,11 @@ import Layout from '../layouts/BlogPost.astro';
 	.opening h2,
 	.ending h2 {
 		font-family: Georgia, serif;
-		font-size: clamp(2.5rem, 6vw, 4rem);
+		font-size: clamp(2.4rem, 6vw, 3.8rem);
 		font-weight: 400;
-		line-height: 1.2;
+		line-height: 1.18;
 		letter-spacing: -0.05em;
-		margin: 1em 0 0.5em;
+		margin: 0.8em 0 0.5em;
 	}
 
 	.opening h2 span,
@@ -182,8 +204,8 @@ import Layout from '../layouts/BlogPost.astro';
 	}
 
 	.opening-note {
-		max-width: 470px;
-		margin: 1.5em auto 0;
+		max-width: 500px;
+		margin: 1.2em auto 0;
 		color: #82766e;
 		line-height: 1.9;
 		font-size: 1rem;
@@ -194,7 +216,7 @@ import Layout from '../layouts/BlogPost.astro';
 		align-items: center;
 		justify-content: center;
 		gap: 1em;
-		margin: 2em 0 4em;
+		margin: 2em 0 3.5em;
 		color: #bc8581;
 	}
 
@@ -207,16 +229,16 @@ import Layout from '../layouts/BlogPost.astro';
 	}
 
 	section {
-		margin-bottom: 5em;
+		margin-bottom: 4.5em;
 	}
 
 	section h3 {
 		font-family: Georgia, serif;
 		font-weight: 400;
-		font-size: 2rem;
+		font-size: clamp(1.6rem, 3.5vw, 2rem);
 		line-height: 1.3;
-		letter-spacing: -0.035em;
-		margin: 1em 0;
+		letter-spacing: -0.03em;
+		margin: 0.8em 0;
 		color: #463c36;
 	}
 
@@ -224,57 +246,58 @@ import Layout from '../layouts/BlogPost.astro';
 		font-size: 1rem;
 		line-height: 2;
 		color: #766c64;
-		margin: 1.2em 0;
+		margin: 1.1em 0;
 	}
 
 	.highlight {
 		background: #f3eeea;
-		padding: 3em;
-		margin-left: -2em;
-		margin-right: -2em;
+		padding: 2.5em;
+		border-radius: 16px;
+		border: 1px solid #eadfd8;
 	}
 
 	.things-list {
-		margin-top: 2em;
+		margin-top: 1.5em;
 	}
 
 	.thing {
 		display: flex;
 		gap: 2em;
-		padding: 1.5em 0;
+		padding: 1.4em 0;
 		border-bottom: 1px solid #e9dfd9;
 	}
 
 	.thing-number {
 		font-family: Arial, sans-serif;
-		font-size: 0.7rem;
+		font-size: 0.72rem;
 		color: #b17e79;
-		padding-top: 0.4em;
+		padding-top: 0.35em;
 	}
 
 	.thing h4 {
 		font-family: Georgia, serif;
 		font-size: 1.2rem;
 		font-weight: 400;
-		margin: 0 0 0.5em;
+		margin: 0 0 0.45em;
 		color: #514741;
 	}
 
 	.thing p {
 		margin: 0;
-		font-size: 0.9rem;
+		font-size: 0.92rem;
+		line-height: 1.75;
 	}
 
 	.ending {
 		text-align: center;
-		padding: 2em 0 3em;
+		padding: 1.5em 0 2.5em;
 	}
 
 	.ending p {
-		max-width: 460px;
-		margin: 1.5em auto;
+		max-width: 500px;
+		margin: 1.3em auto;
 		color: #82766e;
-		font-size: 0.95rem;
+		font-size: 0.98rem;
 		line-height: 1.9;
 	}
 
@@ -282,49 +305,57 @@ import Layout from '../layouts/BlogPost.astro';
 		font-family: Georgia, serif;
 		font-style: italic;
 		color: #b17e79;
-		margin-top: 2em;
+		margin-top: 1.8em;
+	}
+
+	.about-actions {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 1rem;
+		margin-top: 1.5em;
 	}
 
 	.journal-link {
 		display: inline-flex;
-		gap: 1.5em;
+		gap: 1.2em;
 		align-items: center;
-		margin-top: 1.5em;
 		padding: 1em 1.6em;
 		border: 1px solid #d9bcb4;
 		color: #765650;
 		text-decoration: none;
 		font-family: Arial, sans-serif;
 		font-size: 0.8rem;
-		transition: all 0.3s ease;
+		transition: all 0.25s ease;
 	}
 
 	.journal-link:hover {
-		background: #b17e79;
+		background: #b77e7d;
 		color: white;
+		border-color: #b77e7d;
+	}
+
+	.home-link {
+		color: #9e8a81;
+		font-family: Arial, sans-serif;
+		font-size: 0.78rem;
+		text-decoration: none;
+		padding: 0.8em 1em;
+	}
+
+	.home-link:hover {
+		color: #b17e79;
 	}
 
 	@media (max-width: 700px) {
-		.about-page {
-			padding: 1em 0.5em 3em;
-		}
-
-		.opening {
-			padding: 2em 0 3em;
-		}
-
 		.highlight {
-			padding: 2em 1.5em;
-			margin-left: -0.5em;
-			margin-right: -0.5em;
-		}
-
-		section h3 {
-			font-size: 1.7rem;
+			padding: 1.75em;
 		}
 
 		.thing {
-			gap: 1.2em;
+			flex-direction: column;
+			gap: 0.4em;
 		}
 	}
 </style>

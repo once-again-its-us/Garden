@@ -159,8 +159,7 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
       }
 
       .prose :global(img),
-      .prose :global(video),
-      .prose :global(iframe) {
+      .prose :global(video) {
         display: block;
         max-width: 100%;
         height: auto;
@@ -168,7 +167,15 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
         border-radius: 12px;
       }
 
-      .prose :global(blockquote) {
+      .prose :global(iframe) {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        margin: 1.5rem auto;
+        border-radius: 14px;
+      }
+
+      .prose :global(blockquote:not(.instagram-media)) {
         margin: 1.8rem 0;
         padding: 0.6rem 0 0.6rem 1.2rem;
         border-left: 2px solid var(--accent-light);

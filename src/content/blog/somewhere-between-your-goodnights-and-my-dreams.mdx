@@ -1,11 +1,14 @@
 ---
 title: 'Somewhere Between Your Goodnights and My Dreams'
-description: 'About your voice, our little conversations, the songs you sing, and how you slowly became my favourite part of every ordinary day.'
-pubDate: 2026-11-21
-heroImage: '../../assets/some.jpg'
+description: '7-minute check-ins, late-night calls, crescent moons, and how you became my favourite part of every ordinary day.'
+pubDate: 2026-11-21T23:30:00+05:30
+heroImage: '../../assets/memories/crescent-moon-ring.jpg'
 ---
 
+import { Image } from 'astro:assets';
 import MemoryPage from '../../components/MemoryPage.astro';
+import crescentMoonRing from '../../assets/memories/crescent-moon-ring.jpg';
+import mirrorLoveYouVid from '../../assets/memories/mirror-love-you.mp4';
 
 <MemoryPage>
 
@@ -77,7 +80,19 @@ Because I love the person behind it.
 
 </div>
 
+<figure class="memory-figure">
+  <video src={mirrorLoveYouVid} controls playsInline preload="metadata" />
+  <figcaption>A quiet mirror "love you" clip I still replay whenever I miss you.</figcaption>
+</figure>
+
 ## Our little goodnight universe 🌙
+
+Even on nights when we only get seven minutes to catch our breath, or nights when one of us falls asleep mid-sentence knowing the other is still right there — *"ni iruka ndra thought la na thunginen la, nobody else can give me that feel"* — it feels like home.
+
+<figure class="memory-figure">
+  <Image src={crescentMoonRing} alt="Malar wearing her crescent moon and star ring" />
+  <figcaption>Crescent moons and stars — my favourite kind of night sky.</figcaption>
+</figure>
 
 There's something so comforting about knowing that somewhere at the end of the day, we'll find our way back to each other.
 

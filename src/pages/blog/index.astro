@@ -1,4 +1,3 @@
-
 ---
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
@@ -6,20 +5,23 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import LoveCounter from '../../components/LoveCounter.astro';
+import { SITE_TITLE } from '../../consts';
 
-const posts = (await getCollection('blog')).sort(
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 
 const featuredPost = posts[0];
-const remainingPosts = posts.slice(1);
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={`The Journal | ${SITE_TITLE}`} description="A collection of thoughts, stories, memories and little moments." />
+		<BaseHead
+			title={`The Journal | ${SITE_TITLE}`}
+			description="Every memory, shared Instagram reel, and unfiltered letter of Hirthik Balaji C & Malar, ordered by date."
+		/>
 		<meta name="theme-color" content="#faf8f5" />
 	</head>
 
@@ -29,15 +31,15 @@ const remainingPosts = posts.slice(1);
 		<main>
 			<!-- Journal Hero -->
 			<section class="journal-hero">
-				<span class="eyebrow">A COLLECTION OF WORDS & MOMENTS</span>
+				<span class="eyebrow">HIRTHIK BALAJI C × MALAR · ARCHIVE OF US</span>
 
 				<h1>
 					The <span>Journal.</span>
 				</h1>
 
 				<p>
-					Thoughts, stories, little memories, and everything
-					that deserves a page of its own.
+					Every chapter of us arranged in order by its exact date — from our August 31
+					eve through shared Instagram reels, campus days, and unfiltered midnight texts.
 				</p>
 
 				<div class="ornament">
@@ -45,26 +47,63 @@ const remainingPosts = posts.slice(1);
 					♡
 					<span></span>
 				</div>
+
+				<div class="hero-counter">
+					<LoveCounter
+						variant="compact"
+						eyebrow="LIVING TOGETHER IN TIME · SINCE AUGUST 31, 2026"
+						caption=""
+					/>
+				</div>
 			</section>
 
 			<!-- Journal Entries -->
 			<section class="entries">
 				<div class="section-heading">
 					<div>
-						<span class="section-label">THE COLLECTION</span>
-						<h2>Words worth keeping.</h2>
+						<span class="section-label">ORDERED CHRONOLOGICALLY BY PUBDATE</span>
+						<h2>Chapters worth keeping.</h2>
 					</div>
 
-					<span class="entry-count">
-						{posts.length} {posts.length === 1 ? 'ENTRY' : 'ENTRIES'}
-					</span>
+					<div class="controls-bar">
+						<span class="entry-count" data-visible-count>
+							{posts.length} ENTRIES
+						</span>
+						<div class="sort-pills" role="group" aria-label="Sort order">
+							<button type="button" class="sort-pill is-active" data-sort="desc">
+								Latest first (Nov → Aug)
+							</button>
+							<button type="button" class="sort-pill" data-sort="asc">
+								Earliest first (Aug → Nov)
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="filter-pills" role="group" aria-label="Filter memories by theme">
+					<button type="button" class="filter-pill is-active" data-filter="all">
+						All chapters
+					</button>
+					<button type="button" class="filter-pill" data-filter="reels">
+						Reels &amp; Posts
+					</button>
+					<button type="button" class="filter-pill" data-filter="intimate">
+						Unfiltered &amp; Midnight
+					</button>
+					<button type="button" class="filter-pill" data-filter="stories">
+						Letters &amp; Milestones
+					</button>
 				</div>
 
 				{posts.length > 0 ? (
 					<>
 						<!-- Featured Post -->
 						{featuredPost && (
-							<article class="featured">
+							<article
+								class="featured"
+								data-featured-card
+								data-pubdate={featuredPost.data.pubDate.valueOf()}
+							>
 								<a href={`/blog/${featuredPost.id}/`} class="featured-link">
 									<div class="featured-image">
 										{featuredPost.data.heroImage ? (
@@ -101,62 +140,71 @@ const remainingPosts = posts.slice(1);
 							</article>
 						)}
 
-						<!-- Remaining Posts -->
-						{remainingPosts.length > 0 && (
-							<div class="collection-heading">
-								<span class="section-label">MORE TO DISCOVER</span>
-								<span class="collection-line"></span>
-							</div>
-						)}
+						<!-- Grid Posts -->
+						<div class="collection-heading">
+							<span class="section-label" data-grid-label>TIMELINE COLLECTION</span>
+							<span class="collection-line"></span>
+						</div>
 
-						<div class="post-grid">
-							{remainingPosts.map((post, index) => (
-								<article class="post-card">
-									<a href={`/blog/${post.id}/`}>
-										<div class="card-image">
-											{post.data.heroImage ? (
-												<Image
-													src={post.data.heroImage}
-													alt={post.data.title}
-													width={720}
-													height={400}
-													format="webp"
-												/>
-											) : (
-												<div class="image-placeholder">♡</div>
-											)}
-											<span class="card-number">
-												{String(index + 2).padStart(2, '0')}
-											</span>
-										</div>
+						<div class="post-grid" data-post-grid>
+							{posts.map((post, index) => {
+								const tags = post.data.tags || [];
+								const isReel = tags.some((t) => ['reels', 'posts', 'links'].includes(t));
+								const isIntimate = tags.some((t) =>
+									['intimate', 'unfiltered', 'late-night', '5am', 'midnight', 'vulnerability'].includes(t),
+								);
+								const category = isReel ? 'reels' : isIntimate ? 'intimate' : 'stories';
+								return (
+									<article
+										class:list={['post-card', index === 0 ? 'is-featured-duplicate' : '']}
+										data-pubdate={post.data.pubDate.valueOf()}
+										data-category={category}
+										data-post-card
+										hidden={index === 0}
+									>
+										<a href={`/blog/${post.id}/`}>
+											<div class="card-image">
+												{post.data.heroImage ? (
+													<Image
+														src={post.data.heroImage}
+														alt={post.data.title}
+														width={720}
+														height={400}
+														format="webp"
+													/>
+												) : (
+													<div class="image-placeholder">♡</div>
+												)}
+												<span class="card-number" data-card-index>
+													{String(index + 1).padStart(2, '0')}
+												</span>
+											</div>
 
-										<div class="card-content">
-											<span class="post-date">
-												<FormattedDate date={post.data.pubDate} />
-											</span>
+											<div class="card-content">
+												<span class="post-date">
+													<FormattedDate date={post.data.pubDate} />
+												</span>
 
-											<h3>{post.data.title}</h3>
+												<h3>{post.data.title}</h3>
 
-											<p>
-												{post.data.description ||
-													'A little piece of writing from this universe.'}
-											</p>
+												<p>
+													{post.data.description ||
+														'A little piece of writing from this universe.'}
+												</p>
 
-											<span class="card-read">Read more ↗</span>
-										</div>
-									</a>
-								</article>
-							))}
+												<span class="card-read">Read more ↗</span>
+											</div>
+										</a>
+									</article>
+								);
+							})}
 						</div>
 					</>
 				) : (
 					<div class="empty-state">
 						<span class="empty-heart">♡</span>
 						<h3>Every journal begins with a first page.</h3>
-						<p>
-							There are no entries here just yet.
-							Perhaps the first story is waiting to be written.
-						</p>
+						<p>There are no entries here just yet.</p>
 					</div>
 				)}
 			</section>
@@ -164,13 +212,78 @@ const remainingPosts = posts.slice(1);
 			<!-- Closing Note -->
 			<section class="journal-ending">
 				<span>♡</span>
-				<p>Every little thought deserves somewhere to belong.</p>
+				<p>Every date, every text, every second — kept faithfully for Malar.</p>
 			</section>
 		</main>
 
 		<Footer />
 	</body>
 </html>
+
+<script>
+	const sortButtons = document.querySelectorAll<HTMLButtonElement>('[data-sort]');
+	const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+	const grid = document.querySelector<HTMLElement>('[data-post-grid]');
+	const featured = document.querySelector<HTMLElement>('[data-featured-card]');
+	const visibleCountEl = document.querySelector<HTMLElement>('[data-visible-count]');
+
+	let currentSort: 'desc' | 'asc' = 'desc';
+	let currentFilter = 'all';
+
+	const applyState = () => {
+		if (!grid) return;
+		const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-post-card]'));
+
+		cards.sort((a, b) => {
+			const da = Number(a.dataset.pubdate || '0');
+			const db = Number(b.dataset.pubdate || '0');
+			return currentSort === 'desc' ? db - da : da - db;
+		});
+
+		const showFeaturedBanner = currentSort === 'desc' && currentFilter === 'all';
+		if (featured) featured.hidden = !showFeaturedBanner;
+
+		let shown = 0;
+		cards.forEach((card, idx) => {
+			const matchesFilter =
+				currentFilter === 'all' || card.dataset.category === currentFilter;
+			const isDuplicateFeatured =
+				showFeaturedBanner && card.classList.contains('is-featured-duplicate');
+
+			const visible = matchesFilter && !isDuplicateFeatured;
+			card.hidden = !visible;
+			grid.appendChild(card);
+
+			if (matchesFilter) shown += 1;
+			const badge = card.querySelector('[data-card-index]');
+			if (badge) {
+				const num = currentSort === 'desc' ? idx + 1 : idx + 1;
+				badge.textContent = String(num).padStart(2, '0');
+			}
+		});
+
+		if (visibleCountEl) {
+			visibleCountEl.textContent = `${shown} ${shown === 1 ? 'ENTRY' : 'ENTRIES'}`;
+		}
+	};
+
+	sortButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const mode = btn.dataset.sort === 'asc' ? 'asc' : 'desc';
+			currentSort = mode;
+			sortButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+			applyState();
+		});
+	});
+
+	filterButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			currentFilter = btn.dataset.filter || 'all';
+			filterButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+			applyState();
+		});
+	});
+</script>
 
 <style>
 	:global(html) {
@@ -195,7 +308,7 @@ const remainingPosts = posts.slice(1);
 
 	.journal-hero {
 		text-align: center;
-		padding: 7em 1em 5em;
+		padding: 5em 1em 3.5em;
 	}
 
 	.eyebrow,
@@ -207,13 +320,11 @@ const remainingPosts = posts.slice(1);
 	}
 
 	.journal-hero h1 {
-		font-size: clamp(3rem, 8vw, 7rem);
+		font-size: clamp(3rem, 8vw, 6.2rem);
 		font-weight: 400;
-		letter-spacing: -0.07em;
-		margin: 0.3em 0;
-		line-height: 1.1;
-		word-break: break-word;
-		overflow-wrap: break-word;
+		letter-spacing: -0.065em;
+		margin: 0.25em 0;
+		line-height: 1.08;
 	}
 
 	.journal-hero h1 span {
@@ -222,11 +333,11 @@ const remainingPosts = posts.slice(1);
 	}
 
 	.journal-hero > p {
-		max-width: 460px;
+		max-width: 520px;
 		margin: 1em auto;
 		color: #82766e;
-		font-size: 1.05rem;
-		line-height: 1.9;
+		font-size: 1.02rem;
+		line-height: 1.85;
 	}
 
 	.ornament {
@@ -235,7 +346,7 @@ const remainingPosts = posts.slice(1);
 		align-items: center;
 		gap: 1em;
 		color: #bd8582;
-		margin-top: 2em;
+		margin: 1.6em 0 2em;
 	}
 
 	.ornament span {
@@ -244,44 +355,98 @@ const remainingPosts = posts.slice(1);
 		background: #e2d1c9;
 	}
 
+	.hero-counter {
+		margin: 0 auto;
+	}
+
 	.entries {
-		padding: 2em 0 6em;
+		padding: 1.5em 0 6em;
 	}
 
 	.section-heading {
 		display: flex;
 		align-items: end;
 		justify-content: space-between;
-		gap: 1em;
-		margin-bottom: 2.5em;
+		gap: 1.2em;
+		flex-wrap: wrap;
+		margin-bottom: 1.2em;
 	}
 
 	.section-heading h2 {
-		font-size: 2.3rem;
+		font-size: 2.2rem;
 		font-weight: 400;
-		letter-spacing: -0.05em;
-		margin: 0.5em 0 0;
+		letter-spacing: -0.045em;
+		margin: 0.4em 0 0;
+	}
+
+	.controls-bar {
+		display: flex;
+		align-items: center;
+		gap: 1em;
+		flex-wrap: wrap;
 	}
 
 	.entry-count {
 		font-family: Arial, sans-serif;
-		font-size: 0.65rem;
-		letter-spacing: 0.15em;
+		font-size: 0.66rem;
+		letter-spacing: 0.16em;
 		color: #a69a91;
-		padding-bottom: 0.5em;
+	}
+
+	.sort-pills,
+	.filter-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.filter-pills {
+		margin-bottom: 2.4em;
+	}
+
+	.sort-pill,
+	.filter-pill {
+		appearance: none;
+		border: 1px solid #e3d3cb;
+		background: #fffcfa;
+		color: #7c6b63;
+		border-radius: 999px;
+		padding: 0.48rem 0.95rem;
+		font-family: Arial, sans-serif;
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
+		cursor: pointer;
+		transition: all 0.2s ease;
+	}
+
+	.sort-pill:hover,
+	.filter-pill:hover {
+		border-color: #b77e7d;
+		color: #b77e7d;
+	}
+
+	.sort-pill.is-active,
+	.filter-pill.is-active {
+		background: #b77e7d;
+		border-color: #b77e7d;
+		color: #fff;
 	}
 
 	.featured {
-		margin-bottom: 5em;
+		margin-bottom: 4.5em;
 	}
 
 	.featured-link {
 		display: grid;
-		grid-template-columns: 1.3fr 1fr;
-		gap: 3em;
+		grid-template-columns: 1.25fr 1fr;
+		gap: 2.8em;
 		align-items: center;
 		text-decoration: none;
 		color: inherit;
+		padding: 1.5em;
+		background: #f5efe9;
+		border: 1px solid #eadfd8;
+		border-radius: 18px;
 	}
 
 	.featured-image,
@@ -289,10 +454,11 @@ const remainingPosts = posts.slice(1);
 		position: relative;
 		overflow: hidden;
 		background: #f0e8e2;
+		border-radius: 12px;
 	}
 
 	.featured-image {
-		aspect-ratio: 2 / 1;
+		aspect-ratio: 16 / 9;
 	}
 
 	.featured-image img,
@@ -300,6 +466,7 @@ const remainingPosts = posts.slice(1);
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		display: block;
 		transition: transform 0.6s ease;
 	}
 
@@ -312,16 +479,17 @@ const remainingPosts = posts.slice(1);
 		position: absolute;
 		bottom: 1em;
 		left: 1em;
-		padding: 0.7em 1em;
+		padding: 0.6em 0.95em;
 		background: #faf8f5;
 		color: #9d706b;
 		font-family: Arial, sans-serif;
 		font-size: 0.6rem;
 		letter-spacing: 0.15em;
+		border-radius: 999px;
 	}
 
 	.featured-content {
-		padding: 1em 0;
+		padding: 0.5em 0;
 	}
 
 	.post-date {
@@ -332,27 +500,26 @@ const remainingPosts = posts.slice(1);
 	}
 
 	.featured-content h3 {
-		font-size: clamp(2rem, 4vw, 3rem);
+		font-size: clamp(1.8rem, 3.6vw, 2.7rem);
 		line-height: 1.2;
 		font-weight: 400;
 		letter-spacing: -0.04em;
-		margin: 0.5em 0;
+		margin: 0.45em 0;
 		color: #514741;
-		word-break: break-word;
 		overflow-wrap: break-word;
 	}
 
 	.featured-content p,
 	.card-content p {
 		font-size: 0.95rem;
-		line-height: 1.8;
+		line-height: 1.78;
 		color: #82766e;
 	}
 
 	.read-link,
 	.card-read {
 		display: inline-block;
-		margin-top: 1em;
+		margin-top: 0.9em;
 		font-size: 0.85rem;
 		color: #b17e79;
 	}
@@ -361,7 +528,7 @@ const remainingPosts = posts.slice(1);
 		display: flex;
 		align-items: center;
 		gap: 2em;
-		margin-bottom: 2.5em;
+		margin-bottom: 2.2em;
 	}
 
 	.collection-line {
@@ -373,7 +540,7 @@ const remainingPosts = posts.slice(1);
 	.post-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 3.5em 2em;
+		gap: 3em 2em;
 	}
 
 	.post-card a {
@@ -383,33 +550,33 @@ const remainingPosts = posts.slice(1);
 	}
 
 	.card-image {
-		aspect-ratio: 1.8 / 1;
+		aspect-ratio: 16 / 10;
 	}
 
 	.card-number {
 		position: absolute;
-		bottom: 1em;
-		left: 1em;
+		bottom: 0.9em;
+		left: 0.9em;
 		font-family: Arial, sans-serif;
-		font-size: 0.7rem;
+		font-size: 0.68rem;
 		letter-spacing: 0.1em;
 		color: #765650;
 		background: #faf8f5;
-		padding: 0.5em 0.8em;
+		padding: 0.45em 0.75em;
+		border-radius: 999px;
 	}
 
 	.card-content {
-		padding-top: 1.2em;
+		padding-top: 1.1em;
 	}
 
 	.card-content h3 {
-		font-size: 1.7rem;
+		font-size: 1.55rem;
 		font-weight: 400;
-		letter-spacing: -0.03em;
+		letter-spacing: -0.025em;
 		line-height: 1.3;
-		margin: 0.5em 0;
+		margin: 0.4em 0;
 		transition: color 0.2s ease;
-		word-break: break-word;
 		overflow-wrap: break-word;
 	}
 
@@ -428,33 +595,9 @@ const remainingPosts = posts.slice(1);
 		background: linear-gradient(135deg, #f1e9e3, #eadbd3);
 	}
 
-	.empty-state {
-		padding: 6em 1em;
-		text-align: center;
-		background: #f3eeea;
-	}
-
-	.empty-heart {
-		font-size: 2.5rem;
-		color: #b17e79;
-	}
-
-	.empty-state h3 {
-		font-size: 1.8rem;
-		font-weight: 400;
-		margin: 1em 0 0.5em;
-	}
-
-	.empty-state p {
-		max-width: 400px;
-		margin: auto;
-		color: #82766e;
-		line-height: 1.8;
-	}
-
 	.journal-ending {
 		text-align: center;
-		padding: 3em 1em 6em;
+		padding: 2em 1em 5.5em;
 		color: #b17e79;
 	}
 
@@ -470,142 +613,21 @@ const remainingPosts = posts.slice(1);
 
 	@media (max-width: 720px) {
 		main {
-			width: 100%;
-			max-width: 100%;
 			padding: 0 1.25em;
-			overflow-x: hidden;
 		}
 
 		.journal-hero {
-			padding: 4.5em 0 3em;
+			padding: 3.5em 0 2.5em;
 		}
 
-		.journal-hero h1 {
-			font-size: clamp(2.4rem, 11vw, 3.5rem);
-			letter-spacing: -0.05em;
-		}
-
-		.journal-hero > p {
-			font-size: 0.95rem;
-			line-height: 1.7;
-			padding: 0 0.5em;
-		}
-
-		.entries {
-			padding: 1.5em 0 4em;
-		}
-
-		.section-heading {
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 0.6em;
-			margin-bottom: 2em;
-		}
-
-		.section-heading h2 {
-			font-size: 1.75rem;
-		}
-
-		.entry-count {
-			font-size: 0.6rem;
-			padding-bottom: 0;
-		}
-
-		.featured {
-			margin-bottom: 3.5em;
+		.featured-link,
+		.post-grid {
+			grid-template-columns: 1fr;
+			gap: 1.6em;
 		}
 
 		.featured-link {
-			grid-template-columns: 1fr;
-			gap: 1.25em;
-		}
-
-		.featured-image {
-			aspect-ratio: 16 / 9;
-		}
-
-		.featured-content {
-			padding: 0.25em 0 0;
-		}
-
-		.featured-content h3 {
-			font-size: clamp(1.4rem, 5.5vw, 1.85rem);
-			line-height: 1.3;
-		}
-
-		.collection-heading {
-			gap: 1em;
-			margin-bottom: 2em;
-		}
-
-		.post-grid {
-			grid-template-columns: 1fr;
-			gap: 2.5em;
-		}
-
-		.card-content {
-			padding-top: 1em;
-		}
-
-		.card-content h3 {
-			font-size: 1.45rem;
-			line-height: 1.35;
-		}
-
-		.empty-state {
-			padding: 4em 1em;
-		}
-
-		.empty-state h3 {
-			font-size: 1.5rem;
-		}
-
-		.journal-ending {
-			padding: 2em 1em 4em;
-		}
-	}
-
-	@media (max-width: 480px) {
-		main {
-			padding: 0 1rem;
-		}
-
-		.journal-hero {
-			padding: 3.5em 0 2em;
-		}
-
-		.journal-hero h1 {
-			font-size: clamp(2rem, 11vw, 2.5rem);
-		}
-
-		.featured-label {
-			bottom: 0.75em;
-			left: 0.75em;
-			padding: 0.5em 0.8em;
-			font-size: 0.55rem;
-		}
-
-		.card-number {
-			bottom: 0.75em;
-			left: 0.75em;
-			padding: 0.4em 0.7em;
-			font-size: 0.65rem;
-		}
-
-		.section-heading h2 {
-			font-size: 1.5rem;
-		}
-
-		.featured-content h3 {
-			font-size: 1.35rem;
-		}
-
-		.card-content h3 {
-			font-size: 1.25rem;
-		}
-
-		.post-grid {
-			gap: 2em;
+			padding: 1em;
 		}
 	}
 
